@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كاميرات تفهم ما تراه · مدى ديجيتال</title>
+<meta name="description" content="كاميراتكم تعدّ وتقيس وتقارن بالمسجَّل لديكم. شاهدوا مقطع مثال لكل خدمة من مدى ديجيتال.">
+<meta property="og:title" content="كاميرات تفهم ما تراه · مدى ديجيتال">
+<meta property="og:description" content="كاميراتكم تعدّ وتقيس وتقارن بالمسجَّل لديكم. شاهدوا مقطع مثال لكل خدمة من مدى ديجيتال.">
+<link rel="icon" href="media/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#home" aria-label="مدى ديجيتال، الصفحة الرئيسية"><img src="media/logo.png" alt=""></a>
+  <nav id="nav" aria-label="الأقسام">
+    <a href="#home">الرئيسية</a><a href="#services">الخدمات</a><a href="#cameras">الكاميرات</a><a href="#report">التقرير</a><a href="#calc">احسبوا الأثر</a><a href="#start">كيف نبدأ</a>
+  </nav>
+  <span class="num" dir="ltr">920066725</span><a class="cta small" href="tel:920066725">احجزوا زيارة المعاينة</a>
+</header>
+<main id="main">
+
+<section id="p-home" class="page" hidden>
+  <div class="hero">
+    <div>
+      <h1>كاميرات تفهم ما تراه</h1>
+      <p class="lead">نقارن ما تراه كاميراتكم بالمسجَّل لديكم، ونعرض عليكم الفرق للمراجعة.</p>
+      <div class="row"><a class="btn" href="#cameras">شاهدوا الكاميرات</a><a class="btn ghost" href="#services">تصفّحوا الخدمات</a></div>
+    </div>
+    <div class="live"><div class="slot" id="heroSlot"></div><div class="heroB"><dl id="heroK"></dl><button class="tog" id="heroPlay">إيقاف مؤقت</button></div><p class="cap">تحليل فعلي لمقطع مرخّص، أُعدّ قبل العرض. <span dir="ltr">Intel IoT DevKit, CC BY 4.0</span></p></div>
+  </div>
+
+  <section class="light story" aria-labelledby="storyT">
+    <div class="wrap">
+      <div class="head"><h2 id="storyT">خرج 42 كرتونًا، وإذن الصرف 40</h2><span class="tag">مثال توضيحي</span></div>
+      <div class="storyGrid">
+        <div><canvas id="story" width="1240" height="470" role="img" aria-label="رسم توضيحي لكراتين تعبر باب المستودع والكاميرا تعدّها"></canvas>
+          <div class="sum"><div><b>40</b>في إذن الصرف</div><div><b id="sDoor">0</b>عند الباب</div><div class="diff"><b id="sDiff">؟</b>الفرق</div></div></div>
+        <div><ol id="steps"></ol><button class="btn" id="storyPlay">شغّلوا القصة</button></div>
+      </div>
+      <p class="foot">إذن الصرف: المستند الذي يحدّد البضاعة المسموح بخروجها وكميتها.</p>
+    </div>
+  </section>
+
+  <section class="wrap pad">
+    <h2>أربع خطوات من الصورة إلى القرار</h2>
+    <ol class="four"><li><h3>الكاميرا ترى الحركة</h3><p>تصل الصورة إلى جهاز داخل موقعكم.</p></li><li><h3>البرنامج يحوّلها إلى عدد ومدة</h3><p>يعدّ ويقيس، ولا يتعرّف على الأشخاص.</p></li><li><h3>نقارنها بالمسجَّل في نظام SAP</h3><p>إذن صرف، أو فاتورة، أو رصيد. صلاحيتنا قراءة فقط.</p></li><li><h3>المسؤول يراجع ويقرّر</h3><p>يفتح لحظة الحدث، ثم يؤكده أو يستبعده.</p></li></ol>
+    <p class="foot">نظام SAP: البرنامج الذي تسجّل فيه الشركة مخزونها وفواتيرها.</p>
+  </section>
+
+  <section class="wrap pad">
+    <h2>ثلاثة أسئلة تجيب عنها كاميراتكم</h2>
+    <div class="three" id="three"></div>
+  </section>
+</section>
+
+<section id="p-services" class="page" hidden>
+  <div class="wrap pad">
+    <h1>خدمات الكاميرات</h1>
+    <p class="lead">اختاروا المكان، ثم افتحوا الخدمة لمشاهدة مقطع مثال، ومعرفة ما تراه الكاميرا، وما تحصلون عليه.</p>
+    <div class="chips" id="chips" role="group" aria-label="تصفية الخدمات"></div>
+    <p class="sr" id="count" role="status"></p>
+    <div class="cards" id="cards"></div>
+    <p class="foot">«تعمل على مقطع»: يمكن مشاهدتها في صفحة الكاميرات على مقطع مرخّص، ولم تُضبط بعد على موقعكم. «نبنيها حسب حاجتكم»: نتفق عليها في المعاينة، ونختبرها معكم قبل الاعتماد عليها، ومقطعها مشهد توضيحي مصنوع بالذكاء الاصطناعي. ويبدأ تحليل كاميرات المراقبة بعد موافقة مديرية الأمن العام وإبلاغ الموظفين.</p>
+    <h2 class="gap">ما يرافق الكاميرات</h2><div class="two" id="along"></div>
+    <h2 class="gap">مزايا ترافق خدمات المراقبة</h2><ul class="feat" id="feat"></ul>
+  </div>
+</section>
+
+<section id="p-cameras" class="page cams" hidden>
+  <h1 class="sr">الكاميرات</h1>
+  <div class="rail" id="rail" role="group" aria-label="اختيار الكاميرا"></div>
+  <div class="cam">
+    <div class="stage">
+      <div class="bar"><h2 id="ttl"></h2><button class="tog" id="draw" aria-pressed="false">ارسموا منطقة</button><button class="tog" id="heat" aria-pressed="false">أماكن الوقوف</button><button class="tog" id="play">إيقاف مؤقت</button></div>
+      <div class="slot" id="camSlot"><div class="view" id="view"><canvas id="c" role="img" aria-label="مقطع الكاميرا مع نتيجة التحليل"></canvas><video id="v" muted loop playsinline></video></div></div>
+      <input id="seek" type="range" min="0" step="0.1" aria-label="موضع المقطع">
+      <div class="cap"><span id="note"></span> التحليل فعلي، أُعدّ قبل العرض. <span id="hidden"></span> <span dir="ltr">Intel IoT DevKit, CC BY 4.0</span>. الحدود الزمنية هنا بالثواني، وتُضبط بالدقائق في موقعكم.</div>
+    </div>
+    <aside>
+      <div class="k" id="k"></div>
+      <div class="mine" id="mine" hidden><div class="mineHead"><h3>منطقتكم</h3><button id="mineX">مسح</button></div><div id="mineB" role="status"></div></div>
+      <div class="log"><div class="mineHead"><h3>سجل الأحداث</h3><a id="svc" href="#services">تفاصيل الخدمة</a></div><p class="cap" id="none">لا توجد أحداث بعد.</p><ol id="log"></ol></div>
+    </aside>
+  </div>
+</section>
+
+<section id="p-report" class="page" hidden>
+  <div class="wrap pad">
+    <div class="head"><div><h1>تقرير الكاميرات</h1><p class="lead">ملخص لكل موقع، وعدد التنبيهات المؤكدة والخاطئة. الأرقام هنا من المقاطع المعروضة.</p></div><div class="row"><button class="btn ghost" id="clear">مسح المراجعات</button><button class="btn" id="xlsx">تنزيل ملف Excel</button></div></div>
+    <div class="scroll"><table id="table"></table></div>
+    <p class="foot">في موقعكم يصل التقرير كل صباح بملخص اليوم السابق.</p>
+    <h2 class="gap">اسألوا، وافتحوا الدليل</h2>
+    <p class="lead">خمسة أسئلة جاهزة للعرض. كل إجابة محسوبة من المقاطع، وتفتح لحظة وقوع الحدث.</p>
+    <div id="qa"></div>
+  </div>
+</section>
+
+<section id="p-calc" class="page" hidden>
+  <div class="wrap pad">
+    <h1>احسبوا الأثر بأرقام منشأتكم</h1>
+    <p class="lead">الأرقام الظاهرة أمثلة. استبدلوها بأرقامكم، ويتغير الناتج فورًا.</p>
+    <div class="calc">
+      <section><h2>المخزون</h2><label>المبيعات السنوية (ريال)<input id="s" inputmode="numeric" value="50,000,000"></label><label>نسبة الفاقد من المبيعات (%)<input id="l" inputmode="decimal" value="1.5"></label><label>ما تتوقعون منعه من الفاقد (%)<input id="r" inputmode="decimal" value="20"></label><output class="res">قيمة ما يُمنع فقده سنويًا<b id="o1"></b></output></section>
+      <section><h2>المعارض</h2><label>الزوار يوميًا<input id="n" inputmode="numeric" value="300"></label><label>متوسط الفاتورة (ريال)<input id="b" inputmode="numeric" value="250"></label><label>زيادة المشترين من كل 100 زائر<input id="g" inputmode="decimal" value="1"></label><output class="res">مبيعات إضافية سنويًا<b id="o2"></b></output></section>
+    </div>
+    <p class="foot">حساب تقديري بالأرقام المُدخلة، وليس وعدًا بنتيجة. التجربة في موقعكم هي التي تحدّد النسب الفعلية. السنة هنا 360 يوم عمل.</p>
+  </div>
+</section>
+
+<section id="p-start" class="page" hidden>
+  <div class="wrap pad">
+    <h1>تجربة 30 يومًا في مواقعكم</h1>
+    <div class="pilot">
+      <div><h3>نعرضه عليكم في المعاينة</h3><p>رصد دخول المنطقة، وعدّ الزوار، ومتابعة الرف، ومدة الوقوف، والمقعد المشغول والخالي، وعدّ القطع على السير، وصحة الكاميرات.</p></div>
+      <div><h3>نبنيه ونضبطه لكم</h3><p>عدّ الكراتين، والربط مع نظام SAP، واستثناء الموظفين من العدّ، وقياس الانتظار، والحركة خارج الدوام، ومدة كل دخول، واستثناء أوقات الصلاة والاستراحة والاجتماعات، والتنبيه والتقرير.</p></div>
+      <div><h3>كيف نقيس النجاح</h3><p>دقة العدّ مقابل العدّ اليدوي، وعدد التنبيهات الخاطئة، والوقت من حدوث الفرق إلى اكتشافه.</p></div>
+      <div><h3>ما نحتاجه منكم</h3><p>المواقع التي نتفق عليها: مستودع أو معرض أو مكتب. ومعها مسؤول نظام SAP، ومسؤول الموارد البشرية.</p></div>
+      <div class="or"><h3>ما تستلمونه</h3><p>تقرير بالنتائج لكل موقع، وتوصية بالتوسع أو التوقف.</p></div>
+    </div>
+    <p class="foot">العرض في المعاينة على مقاطع مرخّصة، لا على كاميراتكم. وتبدأ مدة التجربة بعد الموافقة النظامية وتجهيز الربط، وأول أسبوعين منها للضبط.</p>
+  </div>
+  <div class="light"><div class="wrap privacy">
+    <figure><img src="media/privacy-after.jpg" alt="صورة مطموسة بالكامل لا يُميَّز فيها شخص" loading="lazy"><figcaption>مثال توضيحي: إن حُفظت صورة مع التنبيه، فتكون مطموسة بالكامل.</figcaption></figure>
+    <div><h2>نرصد الحدث، ولا نتعرّف على الأشخاص</h2>
+      <dl><dt>دون تعرّف على الوجوه</dt><dd>يسجّل البرنامج الحدث والمكان والمدة، لا الأسماء.</dd><dt>الفيديو يبقى في موقعكم</dt><dd>التحليل على جهاز لديكم، والتسجيل الأصلي يفتحه من تخوّلونه فقط، والتنبيه رسالة نصية دون فيديو.</dd><dt>تشغيل نظامي</dt><dd>يبدأ تحليل كاميرات المراقبة بعد موافقة مديرية الأمن العام وإبلاغ الموظفين.</dd></dl></div>
+  </div></div>
+  <div class="wrap pad">
+    <h2>أسئلة الإدارة قبل البدء</h2>
+    <dl class="faq"><div><dt>هل نغيّر كاميراتنا؟</dt><dd>نفحصها في المعاينة. نستخدم ما يصلح منها، ونذكر ما يحتاج إلى تغيير قبل أي التزام.</dd></div><div><dt>هل يُعرف الموظفون من وجوههم؟</dt><dd>لا. نرصد الحدث والمكان والمدة.</dd></div><div><dt>هل يتغيّر شيء في نظام SAP؟</dt><dd>لا. صلاحيتنا قراءة فقط.</dd></div><div><dt>وإذا أخطأ البرنامج؟</dt><dd>يراجع المسؤول كل تنبيه قبل أي قرار، ونذكر عدد التنبيهات الخاطئة في التقرير.</dd></div><div><dt>هل نحتاج إلى أجهزة جديدة؟</dt><dd>يعمل التحليل على جهاز في موقعكم. نحدّد مواصفاته في المعاينة، وتظهر تكلفته في العرض المكتوب.</dd></div><div><dt>وإن لم تنجح التجربة؟</dt><dd>تستلمون تقريرًا بالأرقام، ثم تقرّرون التوسع أو التوقف.</dd></div></dl>
+    <div class="end"><div><h2>نبدأ بزيارة معاينة</h2><p>نعاين المواقع والكاميرات، ونحصر بيانات نظام SAP المطلوبة. بعدها تستلمون عرضًا مكتوبًا بالنطاق والمدة والسعر.</p></div><div><a class="cta" href="tel:920066725">احجزوا زيارة المعاينة</a><p dir="ltr" class="tel">920066725 · madadigital.sa</p></div></div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dT"><div id="dB"></div></dialog>
+<script src="data.js"></script><script src="services.js"></script><script src="examples.js"></script><script src="xlsx.js"></script><script src="app.js"></script>
+</body>
+</html>
