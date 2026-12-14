@@ -12,11 +12,14 @@ const seconds = n => plural(n, 'أقل من ثانية', 'ثانية واحدة'
 const pieces = n => plural(n, 'لا قطع', 'قطعة واحدة', 'قطعتان', 'قطع', 'قطعة');
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const signed = n => `<bdi dir="ltr">${n < 0 ? '−' : ''}${Math.abs(n)}</bdi>`;
-const icon = name => {
-  const cells = ICONS[name].split('/').flatMap((row, y) => [...row].map((q, i) => q === '.' ? '' :
+const icon = name => glyph(ICONS[name].split('/')), pixel = name => glyph(PIXELS.icons[name]); // the services' icons, and the brochure's icons
+function glyph(rows) {
+  const cells = rows.flatMap((row, y) => [...row].map((q, i) => q === '.' || q === ' ' ? '' :
     `<rect x="${i * 10 + .8}" y="${y * 10 + .8}" width="8.4" height="8.4" rx="1.2"${q === 'o' ? ' class="o"' : ''}/>`));
-  return `<svg class="px" viewBox="0 0 110 110" aria-hidden="true">${cells.join('')}</svg>`;
-};
+  return `<svg class="px" viewBox="0 0 ${rows[0].length * 10} ${rows.length * 10}" aria-hidden="true">${cells.join('')}</svg>`;
+}
+// A number drawn in pixels, as in the brochure; the plain number stays in the page for screen readers.
+const numeral = n => { const rows = Array.from({ length: 7 }, (_, r) => [...String(n)].map(q => PIXELS.digits[q][r]).join(' ')); return `<span class="sr">${n}</span>${glyph(rows).replace(' class="px"', '')}`; };
 
 /* ---------- Cameras: texts, main numbers and events of each clip ---------- */
 const HEALTH = { ok: 'سليمة', covered: 'العدسة مغطاة', moved: 'تحركت الكاميرا', dirty: 'الصورة غير واضحة', frozen: 'الصورة متوقفة' };
@@ -265,39 +268,44 @@ c.onclick = e => {
 };
 
 /* ---------- Home: the story of one shipment (illustrative) ---------- */
-const STEPS = [['2:00 م', 'يمسح الموظف إذن الصرف: 40 كرتونًا'], ['2:03 م', 'تعبر الكراتين الباب واحدًا بعد آخر، والكاميرا تعدّ'],
-  ['2:15 م', 'تُغلق الشحنة عند 42 كرتونًا، ويصل التنبيه'], ['2:20 م', 'يراجع المشرف تسجيل العبور والكراتين، فيجد كرتونين عليهما ملصق شحنة أخرى'],
+const STEPS = [['2:00 م', 'يفتح الموظف إذن الصرف: 40 كرتونًا'], ['2:03 م', 'تعبر الكراتين الباب واحدًا بعد آخر، والكاميرا تعدّ'],
+  ['2:15 م', 'تُغلق الشحنة عند 42 كرتونًا، ويصل التنبيه'], ['2:20 م', 'يراجع المشرف التسجيل، فيجد كرتونين عليهما ملصق شحنة أخرى'],
   ['2:30 م', 'يعيد الكرتونين إلى شحنتهما قبل تحرّك الشاحنة']];
-const CARDS = [['إذن الصرف', 'الكمية: 40 كرتونًا', 'بدأت الشحنة 2:00 م'], null, ['فرق يحتاج إلى مراجعة', 'المستودع، 2:15 م', '40 في إذن الصرف، و42 عند الباب'],
-  ['المراجعة', 'كرتونان عليهما', 'ملصق شحنة أخرى'], ['أُغلق التنبيه', 'عاد الكرتونان إلى شحنتهما', 'قبل تحرّك الشاحنة']];
-const small = matchMedia('(max-width: 720px)'), sc = $('story'), sx = sc.getContext('2d'), DOOR = 560, GAP = 74, TOTAL = 42, EXTRA = [17, 30];
+const sc = $('story'), sx = sc.getContext('2d'), DOOR = 430, GAP = 100, TOTAL = 42, Z = 7.4, FLOOR = 318;
+const SICON = ['receipt', 'camera', 'bell', 'search', 'flag'];
 let step = 0, crossed = -2, timer = 0;
-$('steps').innerHTML = STEPS.map(([t, s], i) => `<li><button data-i="${i}"><time>${t}</time><span>${s}</span></button></li>`).join('');
+$('steps').innerHTML = STEPS.map(([t, s], i) => `<li><button data-i="${i}"><span class="ib">${pixel(SICON[i])}</span><time>${t}</time><span>${s}</span></button></li>`).join('');
 
-const block = (a, b, w, h, r, col) => { sx.fillStyle = col; sx.beginPath(); sx.roundRect(a, b, w, h, r); sx.fill(); };
-function pixels(map, a, b, size, ink) {
-  map.split('/').forEach((row, y) => [...row].forEach((q, i) => { if (q !== '.') block(a + i * size, b + y * size, size * .84, size * .84, size * .14, q === 'o' ? OR : ink); }));
+// The scene is drawn with the brochure's cells: # white, d w s greys, o orange.
+const CELL = { '#': '#fff', o: OR, w: DARK, d: '#70737D', s: '#B8BBC3' }, HOT = { '#': OR, d: '#fff' }, PLAIN = { '#': '#E4E6EA', d: '#70737D' }, POST = { '#': '#D9DBE0' };
+function cells(rows, a, b, pal = CELL) {
+  rows.forEach((row, y) => [...row].forEach((q, i) => { if (q === ' ') return; sx.fillStyle = pal[q]; sx.beginPath(); sx.roundRect(a + i * Z, b + y * Z, Z * .84, Z * .84, Z * .12); sx.fill(); }));
 }
-function carton(a, b, z, mark) { block(a, b, z, z, 5, INK); block(a + z * .09, b + z * .09, z * .82, z * .82, 3, '#fff'); block(a + z * .3, b + z * .28, z * .4, z * .2, 1, mark); }
+function aim(a, b, w, h) { // detection corners
+  sx.fillStyle = OR;
+  for (let k = 0; k < 3; k++) for (const [i, j] of [[k, 0], [0, k], [w - 1 - k, 0], [w - 1, k], [k, h - 1], [0, h - 1 - k], [w - 1 - k, h - 1], [w - 1, h - 1 - k]]) sx.fillRect(a + i * Z, b + j * Z, Z * .84, Z * .84);
+}
+const carton = (a, hot) => { cells(PIXELS.carton, a - 5 * Z, FLOOR - 9 * Z, hot ? HOT : PLAIN); if (hot) aim(a - 7 * Z, FLOOR - 11 * Z, 14, 11); };
+const feet = Array.from({ length: 130 }, (_, i) => [3, 4].includes(i % 18) ? '#' : ' ').join('');
+const BELT = ['#'.repeat(130), Array.from({ length: 130 }, (_, i) => i % 3 ? 'd' : 's').join(''), '#'.repeat(130), feet, feet];
+const RAYS = (() => { // what the camera sees: a fan of cells that fades with distance, the same on every visit
+  let n = 7; const rnd = () => (n = n * 16807 % 2147483647) / 2147483647;
+  return Array.from({ length: 130 }, () => { const t = Math.sqrt(rnd()), g = 2.42 + (rnd() - .5) * .75; return [Math.round(t * 270 * Math.cos(g) / Z) * Z, Math.round(t * 270 * Math.sin(g) / Z) * Z, t]; }).filter(r => r[2] > .1);
+})();
 function drawStory() {
-  const n = step >= 2 ? TOTAL : Math.max(0, Math.floor(crossed));
-  sx.clearRect(0, 0, sc.width, sc.height); block(0, 392, sc.width, 78, 0, '#E2E4E9');
-  if (step < 2) for (let i = 0; i < TOTAL; i++) carton(DOOR - (crossed - i - .5) * GAP, 328, 62, '#B8BBC3'); // carton i passes the door when crossed = i + 1
-  else {
-    let slot = 0;
-    for (let i = 0; i < TOTAL; i++) if (step < 3 || !EXTRA.includes(i)) { carton(20 + (slot % 12) * 36, 356 - Math.floor(slot / 12) * 36, 33, '#B8BBC3'); slot++; }
-    if (step > 2) for (const i of [0, 1]) carton(770 + i * 84 + (step === 4 ? 250 : 0), 322, 68, OR);
-  }
-  for (let y = 0; y < 13; y++) for (const X of [DOOR - 100, DOOR + 130]) block(X, 108 + y * 22, 19, 19, 3, INK); // the door stands in front of the cartons
-  for (let i = 0; i < 11; i++) block(DOOR - 100 + i * 23, 108, 19, 19, 3, INK);
-  pixels(ICONS.camera, DOOR - 30, 4, 8.6, INK);
-  sx.direction = 'rtl'; sx.textAlign = 'center';
-  if (step) { sx.fillStyle = n > 40 ? '#d93a00' : INK; sx.font = '700 92px S'; sx.fillText(n, DOOR + 24, 240); }
-  if (CARDS[step] && !small.matches) { // on a phone the steps below say the same
-    block(760, 130, 450, 168, 12, INK); sx.fillStyle = '#fff'; sx.textAlign = 'right';
-    CARDS[step].forEach((q, i) => { sx.font = i ? '400 26px S' : '700 29px S'; sx.fillText(q, 1184, 182 + i * 43); });
-  }
-  $('sDoor').textContent = n; $('sDiff').textContent = step >= 2 ? 2 : '؟';
+  const n = step >= 2 ? TOTAL : Math.max(0, Math.floor(crossed)), L = DOOR - 15.5 * Z, shut = step >= 2;
+  sx.clearRect(0, 0, sc.width, sc.height);
+  for (let r = 0; r < (shut ? 26 : 8); r++) cells([(r % 2 ? 'd' : 'w').repeat(27)], L + 2 * Z, FLOOR - (27 - r) * Z, { w: '#22242B', d: DARK }); // the door: rolled up while the cartons pass, closed with the shipment
+  if (!shut) for (const [a, b, t] of RAYS) { sx.globalAlpha = .75 * (1 - t) + .08; cells(['o'], DOOR + 205 + a, 66 + b); }
+  sx.globalAlpha = 1;
+  if (!shut) for (let i = 0; i < TOTAL; i++) { const X = DOOR - (crossed - i - .5) * GAP; if (X > -60 && X < sc.width + 60) carton(X, Math.abs(X - DOOR) < GAP / 2); } // carton i is under the camera when crossed = i + .5
+  else for (let i = 0; i < 9; i++) { const odd = i === 6 || i === 7; if (step < 4 || !odd) carton(56 + i * GAP, step === 3 && odd); }
+  cells(BELT, 0, FLOOR + 2);
+  for (let y = 0; y < 27; y++) for (const X of [L, L + 29 * Z]) cells(['##'], X, FLOOR - (27 - y) * Z, POST);
+  for (let y = 0; y < 3; y++) cells(['#'.repeat(31)], L, FLOOR - (30 - y) * Z, POST);
+  cells(PIXELS.camera, DOOR + 200, 22);
+  if (step === 4) cells(['          oo', '         ooo', '        ooo ', 'oo     ooo  ', 'ooo   ooo   ', ' ooo ooo    ', '  ooooo     ', '   ooo      '], 706 - 6 * Z, FLOOR - 9 * Z);
+  fill($('sBook'), numeral(40)); fill($('sDoor'), numeral(n)); fill($('sDiff'), shut ? numeral(2) : '<i>؟</i>');
 }
 function setStep(i, play = false) {
   cancelAnimationFrame(timer); timer = 0; step = i; crossed = [-2, play ? -2 : 12][i] ?? TOTAL;
@@ -315,13 +323,24 @@ function setStep(i, play = false) {
 }
 $('steps').onclick = e => { const b = e.target.closest('[data-i]'); if (b) setStep(+b.dataset.i); };
 $('storyPlay').onclick = () => timer ? setStep(step) : calm.matches ? setStep((step + 1) % 5) : setStep(0, true); // reduced motion: one step per press
-$('three').innerHTML = [['wh', 'warehouse', 'هل ما خرج من المستودع يطابق المسجَّل؟'], ['shop', 'store', 'كم زائرًا دخل، وكم فاتورة صدرت؟'], ['office', 'office', 'هل يوجد من يستقبل الزائر طوال الدوام؟']]
-  .map(([p, i, q]) => `<a href="#services/${p}">${icon(i)}<h3>${PLACES[p]}</h3><p>${q}</p><span>خدمات ${PLACES[p]}</span></a>`).join('');
+$('three').innerHTML = [['wh', 'هل ما خرج من المستودع يطابق المسجَّل؟'], ['shop', 'كم زائرًا دخل، وكم فاتورة صدرت؟'], ['office', 'هل يوجد من يستقبل الزائر طوال الدوام؟']]
+  .map(([p, q]) => `<a href="#services/${p}"><img src="media/art/q-${p}.svg" alt=""><h3>${PLACES[p]}</h3><p>${q}</p><span>خدمات ${PLACES[p]}</span></a>`).join('');
+
+const rowOf = ([i, a, b]) => `<li><span class="ib">${pixel(i)}</span><div><h3>${a}</h3><p>${b}</p></div></li>`;
+$('stay').insertAdjacentHTML('afterbegin', pixel('camera'));
+$('get').innerHTML = [['board', 'لوحة واحدة', 'تنتقلون فيها بين مواقعكم'], ['bell', 'تنبيه نصي', 'يصل إلى مسؤول الموقع'], ['play', 'مراجعة', 'يفتح المسؤول تسجيل الحدث، ويؤكده أو يستبعده'], ['list', 'تقرير كل صباح', 'ملخص اليوم السابق لكل موقع']].map(rowOf).join('');
+$('priv').innerHTML = [['people', 'دون تعرّف على الوجوه', 'يسجّل البرنامج الحدث والمكان والمدة، لا الأسماء.'], ['lock', 'الفيديو يبقى في موقعكم', 'التحليل على جهاز لديكم، والتسجيل الأصلي يفتحه من تخوّلونه فقط، والتنبيه رسالة نصية دون فيديو.'],
+  ['shield', 'تشغيل نظامي', 'يبدأ تحليل كاميرات المراقبة بعد موافقة مديرية الأمن العام وإبلاغ الموظفين.']].map(rowOf).join('');
+$('faq').innerHTML = [['camera', 'هل نغيّر كاميراتنا؟', 'نفحصها في المعاينة. نستخدم ما يصلح منها، ونذكر ما يحتاج إلى تغيير قبل أي التزام.'], ['people', 'هل يُعرف الموظفون من وجوههم؟', 'لا. نرصد الحدث والمكان والمدة.'],
+  ['lock', 'هل يتغيّر شيء في نظام&nbsp;SAP؟', 'لا. صلاحيتنا قراءة فقط.'], ['search', 'وإذا أخطأ البرنامج؟', 'يراجع المسؤول كل تنبيه قبل أي قرار، ونذكر عدد التنبيهات الخاطئة في التقرير.'],
+  ['stack', 'هل نحتاج إلى أجهزة جديدة؟', 'يعمل التحليل على جهاز في موقعكم. نحدّد مواصفاته في المعاينة، وتظهر تكلفته في العرض المكتوب.'], ['gauge', 'وإن لم تنجح التجربة؟', 'تستلمون تقريرًا بالأرقام، ثم تقرّرون التوسع أو التوقف.']]
+  .map(([i, a, b]) => `<div><dt>${pixel(i)}${a}</dt><dd>${b}</dd></div>`).join('');
 
 /* ---------- Services ---------- */
-const status = s => `<span class="st${s.live ? ' on' : ''}">${s.live ? 'تعمل على مقطع' : 'نبنيها حسب حاجتكم'}</span>`;
+const status = s => `<span class="st${s.live ? ' on' : ''}">${s.live ? 'الرصد جاهز للعرض' : 'نبنيها لكم'}</span>`;
+const tri = ([a, b, g]) => `<dl class="tri"><div><dt>ما تراه الكاميرا</dt><dd>${a}</dd></div><div><dt>يُقارن مع</dt><dd>${b}</dd></div><div class="hot"><dt>النتيجة</dt><dd>${g}</dd></div></dl>`;
 let place = 'any', onlyLive = false, shown = SERVICES;
-$('chips').innerHTML = [['any', 'كل الأماكن'], ...Object.entries(PLACES)].map(([k, n]) => `<button data-p="${k}">${n}</button>`).join('') + '<span class="sep"></span><button data-p="live">تعمل على مقطع</button>';
+$('chips').innerHTML = [['any', 'كل الأماكن'], ...Object.keys(CHAPTERS).map(k => [k, PLACES[k]])].map(([k, n]) => `<button data-p="${k}">${n}</button>`).join('') + '<span class="sep"></span><button data-p="live">الرصد جاهز للعرض</button>';
 $('chips').onclick = e => {
   const p = e.target.dataset.p; if (!p) return;
   if (p === 'live') { onlyLive = !onlyLive; showServices(); } else location.hash = p === 'any' ? 'services' : `services/${p}`;
@@ -330,8 +349,14 @@ function showServices() {
   const here = s => place === 'any' || s.places.includes(place) || (place !== 'phone' && s.places.includes('all'));
   shown = SERVICES.filter(s => here(s) && (!onlyLive || s.live));
   for (const b of $('chips').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.p === 'live' ? onlyLive : b.dataset.p === place);
-  $('cards').innerHTML = shown.map(s => `<button data-id="${s.id}"><img src="media/ex/${s.id}.jpg" alt="" width="720" height="396" loading="lazy"><h3>${s.name}</h3><p>${s.line}</p>${status(s)}</button>`).join('')
-    || '<p class="lead">لا توجد في هذا المكان خدمة تعمل على مقطع. يمكنكم إلغاء هذه التصفية لعرض ما نبنيه.</p>';
+  const row = s => `<li><button class="svc" data-id="${s.id}"><span class="th"><img src="media/ex/${s.id}.jpg" alt="" width="720" height="396" loading="lazy"></span><div><div class="hd"><h3>${s.name}</h3>${status(s)}</div><p>${s.line}</p></div></button></li>`;
+  const home = s => s.places[0] === 'all' ? 'office' : s.places[0];
+  $('cards').innerHTML = Object.entries(CHAPTERS).map(([k, u]) => {
+    const list = place === 'any' ? shown.filter(s => home(s) === k) : place === k ? shown : [];
+    return list.length && `<section class="chap ${k}" aria-labelledby="h-${k}"><div class="col"><div class="no"><img src="media/art/n${u.no}.svg" alt="">${pixel(u.icon)}</div><h2 id="h-${k}">${PLACES[k]}</h2><p class="lead">${u.lead}</p><ul>${list.map(row).join('')}</ul>
+      ${u.more ? `<p class="eye sp">${u.more[0]}</p>${tri(u.more.slice(1))}` : ''}${u.foot ? `<p class="cap">${u.foot}</p>` : ''}</div>
+      <div class="pan"><div class="stick"><img src="media/art/${k}.svg" alt="${u.art}"><div class="alert">${pixel(u.card[0])}<div><h3>${u.card[1]}</h3><p>${u.card[2]}</p></div></div><p class="quote">${u.quote}</p></div></div></section>`;
+  }).filter(Boolean).join('') || '<div class="wrap"><p class="lead">الرصد في خدمات هذا المكان نبنيه لكم. يمكنكم إلغاء هذه التصفية لعرضها.</p></div>';
   $('count').textContent = shown.map(s => s.name).join('، ');
 }
 $('cards').onclick = e => { const b = e.target.closest('[data-id]'); if (b) openService(b.dataset.id); };
@@ -350,16 +375,16 @@ function follow(id) {
   const m = $('exV'), draw = () => m.isConnected && fill($('exT'), example(id, m.currentTime).map(([a, b, hot]) => `<div${hot ? ' class="hot"' : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join(''));
   m.ontimeupdate = m.onseeked = draw; draw(); if (!calm.matches) m.play().catch(() => {});
 }
-const MADE = 'مثال توضيحي: المشهد مصنوع بالذكاء الاصطناعي، والأرقام للتوضيح.', REAL = 'تحليل فعلي لمقطع مرخّص، أُعدّ قبل العرض. <span dir="ltr">Intel IoT DevKit, CC BY 4.0</span>';
+const MADE = 'مثال توضيحي: المشهد مصنوع بالذكاء الاصطناعي، والأرقام للتوضيح.', REAL = p => `من مقطع فيديو عام للعرض، أُضيف التحليل${p ? ' وأُخفيت الوجوه' : ''}. <span dir="ltr">Intel IoT DevKit, CC BY 4.0</span>`;
 function openService(id) {
   const s = SERVICES.find(q => q.id === id), list = shown.includes(s) ? shown : SERVICES, at = list.indexOf(s);
   const prev = list[(at + list.length - 1) % list.length], next = list[(at + 1) % list.length];
-  const rows = [['المشكلة', s.problem], ['ما تراه الكاميرا', s.sees], ['يُقارن مع', s.vs], ['ما تحصلون عليه', s.gets], ['القرار', s.act, 'act'], ['ما يلزم، وحدود الخدمة', s.need]];
+  const rows = [['المشكلة', s.problem], ['ما تراه الكاميرا', s.sees], ['يُقارن مع', s.vs], ['ما تحصلون عليه', s.gets, 'hot'], ['القرار', s.act], ['ما يلزم، وحدود الخدمة', s.need]];
   const watch = s.live ? ['شاهدوها على المقطع', s.live] : s.near ? ['شاهدوا مثالًا قريبًا: عدّ القطع على السير', s.near] : null;
   $('exV')?.pause();
   $('dB').innerHTML = `<div class="d"><div class="dh">${icon(s.icon)}<div><h2 id="dT">${s.name}</h2>${status(s)}</div><button class="x" data-x aria-label="إغلاق">×</button></div>
-    <p class="q">${s.q}</p><figure class="ex"><video id="exV" src="media/ex/${s.id}.mp4" poster="media/ex/${s.id}.jpg" muted loop playsinline controls controlslist="nodownload noremoteplayback" disablepictureinpicture aria-label="مقطع مثال: ${s.name}"></video><dl id="exT"></dl><figcaption>${EXAMPLES[s.id].cam ? REAL : MADE}</figcaption></figure>
-    <dl>${rows.map(([a, b, k]) => `<div${k ? ` class="${k}"` : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${s.note ? `<p class="nt">${s.note}</p>` : ''}
+    <p class="quote">${s.q}</p><figure class="ex"><video id="exV" src="media/ex/${s.id}.mp4" poster="media/ex/${s.id}.jpg" muted loop playsinline controls controlslist="nodownload noremoteplayback" disablepictureinpicture aria-label="مقطع مثال: ${s.name}"></video><dl id="exT"></dl><figcaption>${EXAMPLES[s.id].cam ? REAL(CAMS[EXAMPLES[s.id].cam[0]].people) : MADE}</figcaption></figure>
+    <dl class="tri">${rows.map(([a, b, k]) => `<div${k ? ` class="${k}"` : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${s.note ? `<p class="nt">${s.note}</p>` : ''}
     <div class="dn">${watch ? `<button class="btn" data-cam="${watch[1]}" data-heat="${s.heat || ''}">${watch[0]}</button>` : ''}${list.length > 1 ? `<button data-id="${prev.id}" aria-label="الخدمة السابقة: ${prev.name}">السابقة</button><button data-id="${next.id}" aria-label="الخدمة التالية: ${next.name}">التالية</button>` : ''}</div></div>`;
   if (!dlg.open) dlg.showModal();
   follow(s.id);
@@ -422,7 +447,7 @@ function calc() {
 for (const i of document.querySelectorAll('.calc input')) { i.oninput = calc; i.onchange = () => { i.value = read(i.id).toLocaleString('en-US'); }; } // on leaving the field, show the number as it was read
 
 /* ---------- Pages ---------- */
-const TITLES = { home: 'كاميرات تفهم ما تراه', services: 'الخدمات', cameras: 'الكاميرات', report: 'التقرير', calc: 'احسبوا الأثر', start: 'كيف نبدأ' };
+const TITLES = { home: 'كاميراتكم تفهم ما تراه', services: 'الخدمات', cameras: 'الكاميرات', report: 'التقرير', calc: 'احسبوا الأثر', start: 'كيف نبدأ' };
 $('rail').innerHTML = KEYS.map(k => `<button data-k="${k}">${CAMS[k].tab}</button>`).join('');
 $('rail').onclick = e => { const k = e.target.dataset.k; if (k) location.hash = `cameras/${k}`; };
 function show() {
@@ -434,6 +459,7 @@ function show() {
   for (const s of document.querySelectorAll('main > .page')) s.hidden = s.id !== `p-${page}`;
   for (const a of $('nav').children) a.hash === `#${page}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   const here = $('nav').querySelector('[aria-current]'); $('nav').scrollLeft += here.getBoundingClientRect().left - $('nav').getBoundingClientRect().left - 40;
+  document.body.dataset.page = page; $('end').hidden = page === 'cameras';
   document.title = `${TITLES[page]} · مدى ديجيتال`;
   if (page === 'home') {
     $('heroSlot').append($('view')); const fresh = cam !== 'store';
@@ -446,7 +472,7 @@ function show() {
   } else v.pause();
   if (page === 'services') {
     const s = SERVICES.find(q => q.id === sub);
-    if (!s) place = PLACES[sub] ? sub : 'any';
+    if (!s) place = CHAPTERS[sub] ? sub : 'any';
     showServices(); if (s) openService(s.id);
   }
   if (page === 'report') showReport();
